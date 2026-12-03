@@ -1,0 +1,44 @@
+# STRIDE Threat Model (`stride_threat_model.md`) — OpenSign
+
+> **Methodology**: Microsoft **STRIDE** (*Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege*) applied systematically across OpenSign's four trust boundaries—including threats unique to **browser-side webcam AI**, **gamified leaderboards**, **\$0 free-tier cloud quotas**, and **Phase 3 community sign video contributions**.
+> **Related Docs**: [App Security Architecture](./application_security_architecture_standards.md) · [Auth & AuthZ Spec](./authentication_authorization_specification.md) · [Data Privacy Spec](./data_security_privacy_specification.md) · [RLS & RBAC Policies](../database/row_level_security_rls_policies_rbac.md)
+
+---
+
+## 1. Threat Modeling Scope & Critical Assets
+
+1. **Learner Visual Likeness & Biometric Streams** *(Highest Sensitivity)*: Live webcam video/facial landmarks in the browser and optional Phase 3 consented clips.
+2. **Learner Credentials, OAuth Sessions & Personal Progress**: Account secrets, session cookies, FSRS memory graphs, accessibility preferences.
+3. **ML Model Weights & Curriculum Integrity**: `.tflite`/`.onnx` bundles on CDN and Deaf-validated sign lessons (corrupted signs mis-educate learners and destroy Deaf community trust).
+4. **\$0 Free-Tier Quotas**: Neon 1 GB / 100 CU-h, Cloudflare R2 10 GB / 10M reads, Brevo 300 emails/day, free API container RAM (512 MB).
+
+---
+
+## 2. Comprehensive STRIDE Threat Matrix
+
+| ID | STRIDE Category | Target Asset / Component | Threat Scenario | Likelihood / Impact | Mitigations & Verification |
+|---|---|---|---|---|---|
+| **T-01** | **S — Spoofing** | Auth / Google OAuth | Attacker registers a victim's unverified email first, waiting for victim to sign in with Google to hijack the account (*OAuth pre-hijacking*). | Med / High | Require verified email before linking (`AUTO_CONNECT = False` on unverified accounts); verify Google OIDC `email_verified=true` + PKCE `state`. |
+| **T-02** | **S — Spoofing** | Auth / Password Login | Credential stuffing or brute-force attacks against `/api/v1/auth/login`. | High / High | Rate limit (5/min per IP+email), Argon2id slow hashing, generic `401` errors (no user enumeration), Cloudflare edge bot challenge on abuse. |
+| **T-03** | **S — Spoofing** | Leaderboard & XP System | Cheater sends scripted `POST /api/v1/attempts` with `is_correct: true` to fake #1 leaderboard rank. | High / Low-Med | Server-side XP rate cap (max XP per lesson/day), idempotency per lesson attempt, leaderboard strictly **opt-in** & educational (no monetary prizes). |
+| **T-04** | **T — Tampering** | Browser ML Model CDN (`.tflite`/`.onnx`) | Supply-chain or CDN compromise replaces a model bundle with poisoned weights or malicious WASM. | Low / Critical | `ml_model_bundles.sha256_checksum` verified in `vision.worker.ts` via `crypto.subtle.digest('SHA-256')` before model compilation; strict `script-src 'self'`. |
+| **T-05** | **T — Tampering** | Guest Progress Sync (`/progress/sync-guest`) | Malicious client tampers with local `IndexedDB` payload to inject invalid `sign_id`s, negative FSRS stability, or 999,999 XP. | Med / Med | Pydantic v2 strict bounds (`stability >= 0`, `xp` recalculated exclusively by server from valid completed `lesson_id`s, max 10 guest lessons merged per account). |
+| **T-06** | **T — Tampering** | Phase 3 Community Uploads | Attacker uploads malware, non-video HTML/SVG (stored XSS), or offensive content disguised as a BdSL sign clip. | High / High | Presigned `PUT` enforces `video/mp4` + `<=10 MB`; lands in non-public quarantine bucket served with `Content-Disposition: attachment` & `X-Content-Type-Options: nosniff`; FFmpeg re-encode + mandatory `deaf_reviewer` approval before publication. |
+| **T-07** | **R — Repudiation** | Phase 3 Consent & Deletion (`Record ID`) | Contributor disputes having granted consent, or claims OpenSign failed to honor a `Record ID` deletion request. | Med / High | Store immutable `consent_version` + `consent_granted_at` timestamp; log `CONSENT_GRANT` and `RECORD_ERASE` events in append-only `security_audit_logs` (`REVOKE UPDATE, DELETE`). |
+| **T-08** | **R — Repudiation** | Admin / Moderator Actions | Rogue editor publishes unvalidated signs or alters user roles without accountability. | Low / High | Require `deaf_validated_by` attribution on signs; log every `ROLE_CHANGE`, `SIGN_PUBLISH`, and `MODERATION_DECISION` in `security_audit_logs`. |
+| **T-09** | **I — Information Disclosure** | Live Practice Webcam Feed | Compromised npm package or XSS silently captures canvas frames and posts user's face/hands to an external server. | Med / **Critical** | Strict CSP `connect-src` allowlist (blocks external domains), zero `dangerouslySetInnerHTML`, `npm audit` CI gate, Playwright automated **0-byte upload CI test**, `Permissions-Policy: camera=(self)`. |
+| **T-10** | **I — Information Disclosure** | Database Queries (IDOR / BOLA) | Developer forgets `.filter(user=request.user)` on `/api/v1/fsrs/cards/{id}` or `/analytics`, leaking another learner's data. | Med / High | **PostgreSQL `FORCE ROW LEVEL SECURITY`** enforced under `opensign_app` (`NOBYPASSRLS`) via `SET LOCAL app.current_user_id`; verified on every PR by `test_rls_isolation.py`. |
+| **T-11** | **I — Information Disclosure** | Secrets & Logs (GRS v1.0 Repeat) | Accidentally committing `.env`, DB password, or logging credentials in Django stdout/Sentry. | High / Critical | Pre-commit + CI `gitleaks`, GitHub Push Protection, Sentry PII scrubber, automated log-redaction filter, zero hardcoded secrets in `settings.py`. |
+| **T-12** | **I — Information Disclosure** | Community Upload Metadata (EXIF / Audio) | Contributor's uploaded MP4 inadvertently includes home background audio or GPS/device EXIF metadata. | High / High | Browser MediaRecorder records **video-only (`audio: false`)** + FFmpeg sanitization strips audio (`-an`) and all container metadata (`-map_metadata -1`) before review/publication. |
+| **T-13** | **D — Denial of Service** | \$0 Free-Tier Quotas (R2 / Brevo / Neon / API) | Bot floods signup emails (exhausting Brevo 300/day), floods `/sandbox/translate`, or uploads 10 GB of junk clips to R2. | High / High | Strict per-IP/per-user rate limits (§5 App Security Spec), Cloudflare Free WAF bot mitigation, 10 uploads/day cap, 10 MB max upload, 180-day `practice_attempts` rollup/prune, 75% quota alerts. |
+| **T-14** | **D — Denial of Service** | Browser Memory Exhaustion (Client Crash) | Unclosed `ImageBitmap` frames or unbounded video cache crashes mid-range Android browsers during 10-minute practice sessions. | High / Med | Mandatory `frame.close()` in `vision.worker.ts` `finally` block; Service Worker video cache LRU cap at 100 MB; adaptive FPS throttle (15–30 FPS) under high inference latency. |
+| **T-15** | **E — Elevation of Privilege** | Profile Update (`PATCH /api/v1/me`) | Learner sends `{"role": "admin"}` or `{"is_superuser": true}` in JSON payload (mass assignment). | Med / Critical | Pydantic `extra="forbid"` whitelist schema **AND** PostgreSQL RLS `users_self_update WITH CHECK` forbidding non-admins from modifying `role`. |
+| **T-16** | **E — Elevation of Privilege** | Moderation Queue (`/moderate`) | Regular learner guesses `/api/v1/moderate/{record_code}/review` to self-approve their own community recording. | Med / High | Django Ninja `require_roles('deaf_reviewer')` guard + PostgreSQL RLS `reviews_deaf_reviewer_only` policy + check `recording.contributor_id != reviewer.id` (no self-approval). |
+
+---
+
+## 3. Risk Acceptance & Residual Risk Summary
+
+- **Residual Risk 1 — Downstream Copies of Open-Licensed Datasets**: Once a Phase 3 contributor's approved clip is published in a public `CC BY 4.0` dataset snapshot, external academic downloads cannot be technically recalled from third-party machines. **Mitigation**: Clear bilingual + sign-language disclosure during COAAST consent, immediate deletion of all OpenSign-hosted copies upon `Record ID` revocation, and publishing a machine-readable `revocations.json` ledger with each dataset release.
+- **Residual Risk 2 — Free-Tier API Cold Start Latency**: Render's free tier spins down after 15 minutes of inactivity (~30s cold wake). **Mitigation**: Prefer Koyeb always-on 512 MB free tier when available, and architect the PWA so Lesson 1, Dictionary, and live browser webcam practice launch **100% locally from Service Worker cache in <1 second** without blocking on Django wake-up.
+- **Residual Risk 3 — Statistical AI Imperfection on Open-Domain Signing**: Even state-of-the-art 2026 pose models fail on open-domain continuous signing. **Mitigation**: Constrain active lesson verification to 10–60 sign unit vocabularies (≥92–97% precision), pair with deterministic geometric angle coaching, and label `/sandbox` strictly as *"Experimental — Never for Interpreter Replacement"*.
