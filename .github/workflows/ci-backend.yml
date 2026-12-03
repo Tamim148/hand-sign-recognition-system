@@ -1,0 +1,60 @@
+name: OpenSign Backend CI (Django 5.2 + PostgreSQL 16 RLS)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: opensign_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Check uncommitted Django migrations
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+          DATABASE_URL: postgres://postgres:ci_postgres_password@127.0.0.1:5432/opensign_ci
+        run: python manage.py makemigrations --check --dry-run
+      - name: Run migrations & RLS rollback round-trip on PostgreSQL 16
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+          DATABASE_URL: postgres://postgres:ci_postgres_password@127.0.0.1:5432/opensign_ci
+        run: |
+          python manage.py migrate --noinput
+          python manage.py migrate audit 0001 --noinput
+          python manage.py migrate --noinput
+      - name: Run pytest suite (including PostgreSQL RLS tests)
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+          DATABASE_URL: postgres://postgres:ci_postgres_password@127.0.0.1:5432/opensign_ci
+        run: pytest
+      - name: Verify Django 5.2 deploy security check (zero warnings)
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_SECRET_KEY: ci-verification-only-strong-random-key-at-least-64-characters-long-12345
+          DJANGO_ALLOWED_HOSTS: api.opensign.org
+          DATABASE_URL: postgres://postgres:ci_postgres_password@127.0.0.1:5432/opensign_ci
+        run: python -W error::DeprecationWarning manage.py check --deploy --fail-level WARNING

@@ -1,0 +1,28 @@
+name: OpenSign Zero-Cost Security Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  secret-and-sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install free Python security tools
+        run: pip install ruff bandit pip-audit
+      - name: Ruff security & lint check
+        run: ruff check backend/
+      - name: Bandit SAST scan
+        run: bandit -r backend/apps -ll -x backend/apps/**/tests,backend/apps/**/migrations
+      - name: pip-audit CVE check
+        run: pip-audit -r backend/requirements.txt

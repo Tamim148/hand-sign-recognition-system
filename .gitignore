@@ -18,8 +18,9 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
-db.sqlite3
-db.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
+staticfiles/
 *.log
 
 # Node / Frontend
