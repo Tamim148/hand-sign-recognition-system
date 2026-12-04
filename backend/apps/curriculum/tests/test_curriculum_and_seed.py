@@ -39,6 +39,10 @@ def test_public_curriculum_and_bilingual_dictionary_search(client):
     assert res_bn.json()["total"] == 1
     assert res_bn.json()["items"][0]["sign_id"] == "bdsl_word_dhonnobad"
 
+    # Handedness filter narrows the dictionary
+    res_two = client.get("/api/v1/signs?handedness=two_handed_asym")
+    assert [i["sign_id"] for i in res_two.json()["items"]] == ["bdsl_alpha_o"]
+
     # Canonical sign detail exposes geometric rules & 5 parameters
     res_detail = client.get("/api/v1/signs/asl_alpha_a")
     assert res_detail.status_code == 200

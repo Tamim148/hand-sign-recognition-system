@@ -29,7 +29,7 @@ class PracticeAttemptIn(StrictSchema):
     parameter_scores: ParameterScoresIn = Field(default_factory=ParameterScoresIn)
     top_feedback_code: str | None = Field(default=None, max_length=64)
     left_handed_used: bool = False
-    inference_backend: Literal["webgpu", "wasm", "webnn", "receptive_only"] = "wasm"
+    inference_backend: Literal["webgpu", "webgl", "wasm", "webnn", "receptive_only"] = "wasm"
     latency_ms: int | None = Field(default=None, ge=0, le=30000)
 
 

@@ -88,6 +88,7 @@ def search_signs(
     category: str | None = Query(default=None),
     dialect: str | None = Query(default=None),
     alphabet_variant: str | None = Query(default=None),
+    handedness: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ):
@@ -100,6 +101,8 @@ def search_signs(
         qs = qs.filter(dialect_region__iexact=dialect)
     if alphabet_variant:
         qs = qs.filter(alphabet_variant=alphabet_variant)
+    if handedness:
+        qs = qs.filter(handedness_type=handedness)
     if q:
         term = q.strip()
         qs = qs.filter(

@@ -29,6 +29,7 @@ class PracticeMode(models.TextChoices):
 
 class InferenceBackend(models.TextChoices):
     WEBGPU = "webgpu", "WebGPU"
+    WEBGL = "webgl", "WebGL2 (MediaPipe GPU delegate)"
     WASM = "wasm", "WASM XNNPACK CPU"
     WEBNN = "webnn", "WebNN"
     RECEPTIVE_ONLY = "receptive_only", "Receptive Only (No Camera)"
