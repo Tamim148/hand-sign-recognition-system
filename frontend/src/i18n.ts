@@ -47,7 +47,6 @@ const en = {
   orientation: 'Palm orientation',
   location: 'Location',
   movement: 'Movement',
-  nmm: 'Facial grammar (NMM)',
   mnemonic: 'Memory tip',
   backToDictionary: 'Back to dictionary',
   exit: 'Exit',
@@ -64,7 +63,6 @@ const en = {
   lessonDoneBody: 'Your progress is saved on this device.',
   backToPath: 'Back to learning path',
   quizPrompt: 'Which sign matches this description?',
-  correct: 'Correct',
   tryAgain: 'Not quite. Try again.',
   signOf: 'Sign',
   email: 'Email',
@@ -90,8 +88,6 @@ const en = {
   leaderboardEmpty: 'Nobody has opted in yet. Turn it on in Settings to appear here.',
   leaderboardGuest: 'Log in to see the leaderboard.',
   rank: 'Rank',
-  saved: 'Saved',
-  guest: 'Guest',
   notFound: 'Page not found',
 }
 
@@ -143,7 +139,6 @@ const bn: Record<Key, string> = {
   orientation: 'তালুর দিক',
   location: 'অবস্থান',
   movement: 'গতি',
-  nmm: 'মুখের ব্যাকরণ (NMM)',
   mnemonic: 'মনে রাখার কৌশল',
   backToDictionary: 'অভিধানে ফিরুন',
   exit: 'বের হন',
@@ -160,7 +155,6 @@ const bn: Record<Key, string> = {
   lessonDoneBody: 'আপনার অগ্রগতি এই ডিভাইসে সংরক্ষিত হয়েছে।',
   backToPath: 'শেখার পথে ফিরুন',
   quizPrompt: 'কোন ইশারাটি এই বর্ণনার সাথে মেলে?',
-  correct: 'সঠিক',
   tryAgain: 'হয়নি। আবার চেষ্টা করুন।',
   signOf: 'ইশারা',
   email: 'ইমেইল',
@@ -186,8 +180,6 @@ const bn: Record<Key, string> = {
   leaderboardEmpty: 'এখনো কেউ যোগ দেয়নি। এখানে দেখাতে সেটিংসে চালু করুন।',
   leaderboardGuest: 'লিডারবোর্ড দেখতে লগ ইন করুন।',
   rank: 'স্থান',
-  saved: 'সংরক্ষিত',
-  guest: 'অতিথি',
   notFound: 'পাতাটি পাওয়া যায়নি',
 }
 

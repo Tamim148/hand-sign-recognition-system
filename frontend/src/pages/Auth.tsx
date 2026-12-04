@@ -46,6 +46,12 @@ export function Auth() {
       } catch {
         toast.error('Signed in, but guest progress did not sync yet. It stays on this device and syncs after your next lesson.')
       }
+    } else {
+      // Nothing from this device to merge: adopt the account's saved accessibility prefs (setState, so no PATCH back).
+      usePrefs.setState({
+        locale: profile.ui_locale, leftHanded: profile.left_handed_mode,
+        pictureFirst: profile.picture_first_mode, reducedMotion: profile.reduced_motion_pref,
+      })
     }
     toast.success(`${t('welcomeBack')}, ${profile.username}`)
     navigate('/learn')

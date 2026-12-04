@@ -105,6 +105,23 @@
   - [ ] Inspect GitHub Actions (`ci-backend.yml` & `security.yml`) on `main` after this push to verify PostgreSQL 16 RLS CI turns green.
   - [ ] Re-run Playwright E2E + manual signup → guest sync → GDPR export → delete smoke test on `D:\Projects\GRS` and tune live `geometric_rules` flexion thresholds on real hands.
 
+### 21:30 (+06:00) — Applied `/ponytail-review` Fixes (Privacy, Prefs, Telemetry)
+- **Agent**: Claude Code
+- **Completed**:
+  - Logout now clears this device's IndexedDB lesson progress, so the next learner on a shared computer cannot merge it into their own account.
+  - Lesson-end sync sends lessons only, so this device's defaults no longer overwrite the account's left-handed/locale prefs. Login with nothing to merge adopts the account's saved accessibility prefs (`setState`, no PATCH back).
+  - Telemetry sends `parameter_scores.handshape` as measured (`null` when unchecked: BdSL signs, receptive quiz) instead of a fake `1`.
+  - Removed unused i18n keys (`nmm`, `correct`, `saved`, `guest`); `FINGER_OF` reuses `FINGERS` from the engine.
+  - Fixed `playwright.config.ts`: `'.venv\Scripts\python.exe'` lost its backslashes in a JS string, so Playwright could not start Django itself (earlier runs passed only because servers were already up).
+- **Verification**:
+  - Frontend: typecheck 0 errors · Vitest **19/19** · Playwright **11/11** (servers started by Playwright).
+  - Backend: pytest **11 passed, 1 skipped** · ruff clean · bandit clean · `makemigrations --check` clean.
+- **Skipped / Risks**:
+  - The logout-clear and login-prefs paths have no E2E test; checked by typecheck and reading only.
+- **Next Up**:
+  - [ ] Check GitHub Actions (`ci-backend.yml`, `security.yml`) on `main`.
+  - [ ] Real-hardware calibration of ASL A/B flexion ranges at a webcam.
+
 ---
 
 <!-- Template for future entries:

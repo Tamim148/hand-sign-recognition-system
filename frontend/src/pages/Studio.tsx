@@ -3,14 +3,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { api, type AttemptIn, type LessonSummary, type SignDetail } from '../api'
-import { HAND_CONNECTIONS, initialCoach, stepCoach, type Evaluation, type Finger } from '../coach/engine'
+import { FINGERS, HAND_CONNECTIONS, initialCoach, stepCoach, type Evaluation, type Finger } from '../coach/engine'
 import { useBi, useFix, useT } from '../i18n'
 import { progressStore } from '../offline/progressStore'
 import { usePrefs } from '../store'
 import { PrivacyShield, Status, Toggle, btn } from '../ui'
 import type { Backend, FromWorker, ToWorker } from '../workers/vision.worker'
 
-interface Match { score: number; backend: AttemptIn['inference_backend']; latencyMs: number | null; topFix: string | null }
+// score drives the accuracy %; handshape is null when nothing was checked (BdSL rules, quiz) and is sent as-is.
+interface Match { score: number; handshape: number | null; backend: AttemptIn['inference_backend']; latencyMs: number | null; topFix: string | null }
 
 export function Studio() {
   const { pack = '', unit = '', lesson: lessonSlug = '' } = useParams()
@@ -50,7 +51,7 @@ export function Studio() {
       api.attempt({
         sign_id: sign.sign_id, lesson_slug: data.lesson.slug,
         mode: m.backend === 'receptive_only' ? 'timed_quiz' : 'guided_coach',
-        is_correct: true, confidence_score: m.score, parameter_scores: { handshape: m.score },
+        is_correct: true, confidence_score: m.score, parameter_scores: { handshape: m.handshape },
         top_feedback_code: m.topFix, left_handed_used: leftHanded, inference_backend: m.backend,
         latency_ms: m.latencyMs === null ? null : Math.round(m.latencyMs),
       }).catch(() => toast.error('Could not save this attempt to your account.'))
@@ -68,7 +69,8 @@ export function Studio() {
       .catch(() => toast.error('Could not save progress on this device (private browsing?).'))
     setFinished(true)
     if (user && saved) {
-      api.syncGuest(await progressStore.syncPayload({ leftHanded, locale }))
+      // Lessons only: device prefs must not overwrite the account's saved ones.
+      api.syncGuest({ lessons: (await progressStore.syncPayload({ leftHanded, locale })).lessons })
         .then((r) => usePrefs.getState().setUser({ ...user, total_xp: r.total_xp }))
         .catch(() => toast.error('Saved on this device; account sync will retry next time.'))
     }
@@ -156,8 +158,7 @@ function Reference({ sign }: { sign: SignDetail }) {
   )
 }
 
-const FINGER_OF = (j: number): Finger | null =>
-  j === 0 ? null : (['thumb', 'index', 'middle', 'ring', 'pinky'] as const)[Math.floor((j - 1) / 4)]
+const FINGER_OF = (j: number): Finger | null => (j === 0 ? null : FINGERS[Math.floor((j - 1) / 4)])
 
 function LiveCoach(props: {
   sign: SignDetail
@@ -285,7 +286,7 @@ function LiveCoach(props: {
             }
             if (next.done && !prev.done) {
               latest.current.onMatch({
-                score: msg.evaluation.scores.handshape ?? 1, backend, latencyMs: latency / frames, topFix: prev.shownFix,
+                score: msg.evaluation.scores.handshape ?? 1, handshape: msg.evaluation.scores.handshape, backend, latencyMs: latency / frames, topFix: prev.shownFix,
               })
             }
           }
@@ -379,7 +380,7 @@ function ReceptiveQuiz({ sign, options, matched, onMatch }: { sign: SignDetail; 
             <button key={o.sign_id} disabled={matched || isWrong}
               className={`${btn.secondary} justify-start ${isWrong ? 'border-error text-error' : ''}`}
               onClick={() => (o.sign_id === sign.sign_id
-                ? onMatch({ score: 1 / (1 + wrong.length), backend: 'receptive_only', latencyMs: null, topFix: null })
+                ? onMatch({ score: 1 / (1 + wrong.length), handshape: null, backend: 'receptive_only', latencyMs: null, topFix: null })
                 : setWrong([...wrong, o.sign_id]))}>
               {isWrong && <X aria-hidden size={18} />}
               <span lang="bn">{o.gloss_bn}</span> / {o.gloss_en}

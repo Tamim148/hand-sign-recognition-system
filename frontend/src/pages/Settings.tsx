@@ -18,6 +18,8 @@ export function Settings() {
 
   const logout = async () => {
     await api.logout().catch(() => {})
+    // Shared device: the next learner must not merge this one's progress (finished lessons already synced).
+    await progressStore.clear().catch(() => {})
     setUser(null)
     navigate('/')
   }
