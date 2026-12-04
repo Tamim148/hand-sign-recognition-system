@@ -1,0 +1,50 @@
+/* Mobile-native platform baseline (spec §6.2) — shipped before any component. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+  overscroll-behavior: none;
+  background: var(--os-bg-canvas);
+  color: var(--os-text-primary);
+  font-family: var(--os-font-body);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+html[lang="bn"] { line-height: 1.75; }
+html[lang="bn"] :is(h1, h2, h3) { line-height: 1.28; }
+
+body { min-height: 100dvh; margin: 0; }
+h1, h2, h3 { font-family: var(--os-font-display); overflow-wrap: break-word; min-width: 0; }
+
+button, a, [role="button"], label:has(input[type="checkbox"]) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* iOS zooms into inputs below 16px — fix it here, never by disabling pinch-zoom. */
+input, textarea, select { font-size: 16px; }
+
+:focus-visible {
+  outline: 2px solid var(--os-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Press feedback on every tappable surface; transform only. */
+.pressable { transition: transform var(--os-dur-press) var(--os-ease-out); }
+.pressable:active { transform: scale(0.97); }
+
+/* Picture-First Mode hides wordy copy; glyphs and icons carry meaning instead. */
+[data-picture-first="true"] .pf-hide { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* In-app reduced-motion toggle mirrors the OS setting. */
+[data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before, [data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

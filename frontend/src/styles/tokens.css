@@ -1,0 +1,92 @@
+/* Single source of truth for OpenSign design tokens (docs/ui_ux_design_specification_opensign.md §2). */
+:root {
+  /* Brand Indigo / Violet heritage (evolved from GRS v1.0) */
+  --os-indigo-950: #111022;
+  --os-indigo-900: #191730;
+  --os-indigo-800: #252246;
+  --os-indigo-700: #3d3982;
+  --os-indigo-600: #4c489d;
+  --os-indigo-500: #5d54a4;
+  --os-indigo-400: #7872b8;
+  --os-indigo-200: #d6d1fc;
+  --os-indigo-100: #eae7fd;
+  --os-indigo-50: #f8f7fc;
+
+  /* Gamification accents: streaks, XP, milestones only */
+  --os-rose-600: #c81858;
+  --os-rose-100: #fce7f0;
+  --os-marigold-600: #b45309;
+  --os-marigold-500: #f59e0b;
+  --os-marigold-100: #fef3c7;
+
+  /* Neutral ink & surfaces (light default) */
+  --os-on-primary: #ffffff;
+  --os-bg-canvas: var(--os-indigo-50);
+  --os-bg-surface: #ffffff;
+  --os-bg-subtle: #f1f0f8;
+  --os-border: #e2e0f0;
+  --os-border-strong: #c8c4e0;
+  --os-text-primary: #171723;
+  --os-text-secondary: #4a4863;
+  --os-text-muted: #676582;
+  --os-focus-ring: var(--os-indigo-600);
+
+  /* Colorblind-safe coaching semantics: always paired with an icon + text */
+  --os-coach-valid: #15803d;
+  --os-coach-valid-bg: #dcfce7;
+  --os-coach-guide: #b45309;
+  --os-coach-guide-bg: #fef3c7;
+  --os-coach-error: #b91c1c;
+  --os-coach-error-bg: #fee2e2;
+  --os-privacy-shield: #0f766e;
+  --os-privacy-shield-bg: #ccfbf1;
+
+  /* Typography (self-hosted @fontsource families first) */
+  --os-font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
+  --os-font-body: "Inter Variable", "Inter", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  --os-font-bangla: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  --os-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Radii */
+  --os-radius-sm: 8px;
+  --os-radius-md: 12px;
+  --os-radius-lg: 16px;
+  --os-radius-xl: 24px;
+  --os-radius-pill: 9999px;
+
+  /* Shadows (indigo-tinted) */
+  --os-shadow-sm: 0 1px 2px rgba(23, 23, 35, 0.06);
+  --os-shadow-md: 0 8px 24px -4px rgba(76, 72, 157, 0.12);
+  --os-shadow-lg: 0 16px 40px -8px rgba(23, 23, 35, 0.18);
+
+  /* Motion */
+  --os-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --os-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --os-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --os-dur-press: 120ms;
+  --os-dur-popover: 160ms;
+  --os-dur-ui: 220ms;
+  --os-dur-sheet: 340ms;
+}
+
+/* Dark Indigo-Slate Studio: automatic inside the webcam studio, or by user toggle */
+[data-theme="dark"],
+.studio-surface {
+  --os-bg-canvas: var(--os-indigo-950);
+  --os-bg-surface: var(--os-indigo-900);
+  --os-bg-subtle: var(--os-indigo-800);
+  --os-border: #302c58;
+  --os-border-strong: #494480;
+  --os-text-primary: #f5f4fb;
+  --os-text-secondary: #c6c3de;
+  --os-text-muted: #9c98be;
+  --os-focus-ring: var(--os-indigo-200);
+  --os-coach-valid: #4ade80;
+  --os-coach-valid-bg: rgba(74, 222, 128, 0.14);
+  --os-coach-guide: #fbbf24;
+  --os-coach-guide-bg: rgba(251, 191, 36, 0.15);
+  --os-coach-error: #f87171;
+  --os-coach-error-bg: rgba(248, 113, 113, 0.15);
+  --os-privacy-shield: #2dd4bf;
+  --os-privacy-shield-bg: rgba(45, 212, 191, 0.14);
+}

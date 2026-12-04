@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+
+/* Expose tokens as Tailwind utilities; drop the default palette so no raw colors creep in. */
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--os-bg-canvas);
+  --color-surface: var(--os-bg-surface);
+  --color-subtle: var(--os-bg-subtle);
+  --color-line: var(--os-border);
+  --color-line-strong: var(--os-border-strong);
+  --color-ink: var(--os-text-primary);
+  --color-ink-2: var(--os-text-secondary);
+  --color-ink-3: var(--os-text-muted);
+  --color-on-primary: var(--os-on-primary);
+  --color-primary: var(--os-indigo-600);
+  --color-primary-hover: var(--os-indigo-700);
+  --color-lilac: var(--os-indigo-100);
+  --color-lilac-2: var(--os-indigo-200);
+  --color-studio: var(--os-indigo-950);
+  --color-studio-2: var(--os-indigo-900);
+  --color-rose: var(--os-rose-600);
+  --color-rose-tint: var(--os-rose-100);
+  --color-marigold: var(--os-marigold-500);
+  --color-marigold-ink: var(--os-marigold-600);
+  --color-marigold-tint: var(--os-marigold-100);
+  --color-valid: var(--os-coach-valid);
+  --color-valid-bg: var(--os-coach-valid-bg);
+  --color-guide: var(--os-coach-guide);
+  --color-guide-bg: var(--os-coach-guide-bg);
+  --color-error: var(--os-coach-error);
+  --color-error-bg: var(--os-coach-error-bg);
+  --color-shield: var(--os-privacy-shield);
+  --color-shield-bg: var(--os-privacy-shield-bg);
+
+  --font-display: var(--os-font-display);
+  --font-body: var(--os-font-body);
+  --font-bangla: var(--os-font-bangla);
+  --font-mono: var(--os-font-mono);
+
+  --radius-sm: var(--os-radius-sm);
+  --radius-md: var(--os-radius-md);
+  --radius-lg: var(--os-radius-lg);
+  --radius-xl: var(--os-radius-xl);
+
+  --shadow-sm: var(--os-shadow-sm);
+  --shadow-md: var(--os-shadow-md);
+  --shadow-lg: var(--os-shadow-lg);
+
+  --ease-out: var(--os-ease-out);
+  --ease-in-out: var(--os-ease-in-out);
+}
+
+/* Hover only where a real pointer exists (no sticky taps on phones). */
+@custom-variant hover (@media (hover: hover) and (pointer: fine) { &:hover });
