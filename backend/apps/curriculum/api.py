@@ -1,13 +1,17 @@
 """Public read-only curriculum, bilingual dictionary search, and browser ML bundle manifest API."""
-from django.db.models import Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 from ninja import Query, Router
 from ninja.errors import HttpError
 
-from apps.curriculum.models import LanguagePack, Lesson, LessonSign, MLModelBundle, Sign, Unit
+from apps.core.auth_guards import editor_auth
+from apps.curriculum.models import HandSample, LanguagePack, Lesson, LessonSign, MLModelBundle, Sign, Unit
 from apps.curriculum.schemas import (
+    HandSampleSetOut,
+    HandSamplesIn,
     LanguagePackOut,
     MLModelBundleOut,
     PaginatedSignsOut,
+    SampledSignOut,
     SignDetailOut,
     UnitTreeOut,
 )
@@ -198,3 +202,26 @@ def get_models_manifest(request, pack: str | None = Query(default=None)):
         }
         for b in qs.order_by("bundle_key")
     ]
+
+
+def _signs_with_counts():
+    return Sign.objects.annotate(sample_count=Count("hand_samples"))
+
+
+# shortcut: the browser downloads every sample (~1 MB for the alphabet); train and ship a model past ~20k samples.
+@curriculum_router.get("/hand-samples", response=HandSampleSetOut, auth=editor_auth)
+def list_hand_samples(request, pack: str = Query(default="asl")):
+    samples = HandSample.objects.filter(sign__language_pack__code=pack.lower())
+    return {
+        "signs": list(_signs_with_counts().filter(language_pack__code=pack.lower()).order_by("sign_id")),
+        "samples": [{"sign_id": s, "points": p} for s, p in samples.values_list("sign__sign_id", "points")],
+    }
+
+
+@curriculum_router.post("/hand-samples", response=SampledSignOut, auth=editor_auth)
+def add_hand_samples(request, payload: HandSamplesIn):
+    sign = Sign.objects.filter(sign_id=payload.sign_id).first()
+    if not sign:
+        raise HttpError(404, f"Sign '{payload.sign_id}' not found.")
+    HandSample.objects.bulk_create(HandSample(sign=sign, points=points) for points in payload.samples)
+    return _signs_with_counts().get(pk=sign.pk)

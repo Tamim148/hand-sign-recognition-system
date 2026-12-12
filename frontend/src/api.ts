@@ -79,6 +79,10 @@ export interface GuestLessonItem { lesson_slug: string; best_accuracy_pct: numbe
 export interface GuestSyncIn { lessons: GuestLessonItem[]; left_handed_mode?: boolean; ui_locale?: Locale }
 export interface GuestSyncOut { merged_lessons: number; xp_awarded: number; total_xp: number }
 export interface LeaderboardEntry { rank: number; username: string; total_xp: number; current_streak_days: number }
+/** 21 [x, y, z] landmarks in units of image height (x and z are multiplied by the frame's aspect ratio). */
+export type HandPoints = number[][]
+export interface SampledSign { sign_id: string; gloss_en: string; gloss_bn: string; transliteration: string; sample_count: number }
+export interface HandSample { sign_id: string; points: HandPoints }
 interface Message { detail: string }
 
 export class ApiError extends Error {
@@ -140,5 +144,8 @@ export const api = {
 
   attempt: (body: AttemptIn) => request<AttemptOut>('/attempts', 'POST', body),
   syncGuest: (body: GuestSyncIn) => request<GuestSyncOut>('/progress/sync-guest', 'POST', body),
+  handSamples: () => request<{ signs: SampledSign[]; samples: HandSample[] }>('/hand-samples?pack=asl'),
+  addHandSamples: (sign_id: string, samples: HandPoints[]) =>
+    request<SampledSign>('/hand-samples', 'POST', { sign_id, samples }),
   leaderboard: () => request<LeaderboardEntry[]>('/leaderboard'),
 }

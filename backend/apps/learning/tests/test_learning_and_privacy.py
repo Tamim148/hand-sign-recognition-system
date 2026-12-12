@@ -11,7 +11,7 @@ pytestmark = pytest.mark.django_db
 
 def test_attempts_reject_raw_biometric_fields_and_award_bounded_xp(client):
     call_command("seed_opensign", "--env=ci")
-    user = User.objects.get(email="learner_a@test.opensign.local")
+    user = User.objects.get(email="learner_a@example.com")
     client.force_login(user)
 
     # Any payload containing raw video/image/landmark fields MUST be rejected (422)
@@ -53,8 +53,8 @@ def test_attempts_reject_raw_biometric_fields_and_award_bounded_xp(client):
 
 def test_guest_sync_idempotency_and_leaderboard_opt_in_privacy(client):
     call_command("seed_opensign", "--env=ci")
-    learner_a = User.objects.get(email="learner_a@test.opensign.local")  # opt_in=True
-    learner_b = User.objects.get(email="learner_b@test.opensign.local")  # opt_in=False
+    learner_a = User.objects.get(email="learner_a@example.com")  # opt_in=True
+    learner_b = User.objects.get(email="learner_b@example.com")  # opt_in=False
 
     client.force_login(learner_a)
     payload = {

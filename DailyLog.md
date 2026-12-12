@@ -122,6 +122,25 @@
   - [ ] Check GitHub Actions (`ci-backend.yml`, `security.yml`) on `main`.
   - [ ] Real-hardware calibration of ASL A/B flexion ranges at a webcam.
 
+## 2026-12-12
+
+### 23:30 (+06:00) — Local Hand-Sign Dataset, Capture Page & Letter Recognition
+- **Agent**: Claude Code
+- **Completed**:
+  - `HandSample` model and editor/admin-only `GET`/`POST /api/v1/hand-samples`. `seed_opensign` adds labels for A–Z and loads 1,874 ASLNow! samples (MIT, landmarks only).
+  - `/capture` page: live letter recognition (5 nearest samples, no training step) and labelled recording of 30 samples.
+  - Seeded dev accounts moved to `@example.com`: the login API rejects `.local` addresses, so none of them could sign in to the app.
+  - Camera loop shared by the studio and the capture page (`useHandCamera`). One failed frame no longer closes the camera and swaps in the quiz.
+- **Verification**:
+  - Backend pytest **21 passed, 1 skipped**, ruff, bandit and migrations clean; API checked over HTTP. Frontend typecheck 0 errors, Vitest **25/25**.
+  - Recognition: about 95% on the dataset itself; 25 of 28 independent photos held at a natural angle (A–K only).
+- **Skipped / Risks / Shortcuts (`shortcut:`)**:
+  - Later the same night: Playwright **11/11**, and `/capture` and both lessons checked in Chromium with hand photos as the camera. `start-local.cmd` starts both servers. Not yet tried with a live webcam.
+  - The "window closes" report was not reproduced; the single-frame error is the likely cause found by reading the code.
+  - J and Z are movements, so they have labels but no samples. The studio still uses its finger-angle rules, not this recogniser.
+- **Next Up**:
+  - [ ] Try `/capture` with a live webcam.
+
 ---
 
 <!-- Template for future entries:

@@ -9,7 +9,7 @@
 
 1. **Idempotent Management Commands (Never Raw Duplicate Inserts)**: All seed loaders run via `python manage.py seed_opensign --env=<dev|ci|prod>` using `update_or_create()` keyed by immutable natural keys (`code`, `sign_id`, `slug`, `bundle_key`, `username`). Running the seed script 10 times produces the exact same database state.
 2. **Zero Hardcoded Real Passwords in Production Seeds**:
-   - Development/CI test users (`learner@test.opensign.local`, `reviewer@test.opensign.local`, etc.) are seeded **only** when `--env=dev` or `--env=ci` AND `settings.DEBUG is True` (guarded by an explicit `RuntimeError` if invoked in production).
+   - Development/CI test users (`learner@example.com`, `reviewer@example.com`, etc.) are seeded **only** when `--env=dev` or `--env=ci` AND `settings.DEBUG is True` (guarded by an explicit `RuntimeError` if invoked in production).
    - Production admin account is created interactively via `createsuperuser` or one-time bootstrap environment variable rotated immediately.
 3. **Zero Placeholder/Garbage Copy**: All seeded signs carry authentic bilingual English + Bangla glosses and Deaf-reviewed instructional templates (permanently replacing GRS v1.0's `<p>kjef</p>` and *Mission: Impossible* text).
 
@@ -116,12 +116,12 @@
 
 | Email | Username | Role | Preferences / Purpose |
 |---|---|---|---|
-| `learner_a@test.opensign.local` | `anika_bdsl` | `learner` | `ui_locale='bn'`, `left_handed_mode=False`, `leaderboard_opt_in=True`, 5 due FSRS cards |
-| `learner_b@test.opensign.local` | `rafi_left` | `learner` | `ui_locale='en'`, `left_handed_mode=True`, `leaderboard_opt_in=False` (RLS cross-tenant isolation target!) |
-| `dhh_child@test.opensign.local` | `maya_visual` | `learner` | `picture_first_mode=True`, `high_contrast_mode=True` |
-| `reviewer@test.opensign.local` | `deaf_educator_1` | `deaf_reviewer` | Verified Deaf reviewer testing `/moderate` approval & reshoot flows |
-| `editor@test.opensign.local` | `curriculum_lead` | `curriculum_editor` | Manages Language Packs & sign metadata |
-| `admin@test.opensign.local` | `opensign_admin` | `admin` | Full admin + audit log verification |
+| `learner_a@example.com` | `anika_bdsl` | `learner` | `ui_locale='bn'`, `left_handed_mode=False`, `leaderboard_opt_in=True`, 5 due FSRS cards |
+| `learner_b@example.com` | `rafi_left` | `learner` | `ui_locale='en'`, `left_handed_mode=True`, `leaderboard_opt_in=False` (RLS cross-tenant isolation target!) |
+| `dhh_child@example.com` | `maya_visual` | `learner` | `picture_first_mode=True`, `high_contrast_mode=True` |
+| `reviewer@example.com` | `deaf_educator_1` | `deaf_reviewer` | Verified Deaf reviewer testing `/moderate` approval & reshoot flows |
+| `editor@example.com` | `curriculum_lead` | `curriculum_editor` | Manages Language Packs & sign metadata |
+| `admin@example.com` | `opensign_admin` | `admin` | Full admin + audit log verification |
 
 ### 3.2 Synthetic Learning & Community Fixtures (`ci_fixtures.json`)
 - **FSRS Cards**: Pre-seeded across all 4 states (`New`, `Learning`, `Review`, `Relearning`), including overdue (`due = NOW() - 2 days`) and future (`due = NOW() + 14 days`) cards for deterministic FSRS queue sorting tests.

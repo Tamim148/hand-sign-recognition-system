@@ -4,6 +4,7 @@ import { Toaster } from 'sonner'
 import { api } from './api'
 import { useT } from './i18n'
 import { Auth } from './pages/Auth'
+import { Capture, canCapture } from './pages/Capture'
 import { Dictionary, SignDetailPage } from './pages/Dictionary'
 import { Landing } from './pages/Landing'
 import { Leaderboard } from './pages/Leaderboard'
@@ -31,6 +32,7 @@ export function App() {
           <Route path="dictionary/:signId" element={<SignDetailPage />} />
           <Route path="auth/:mode" element={<Auth />} />
           <Route path="leaderboard" element={<Leaderboard />} />
+          <Route path="capture" element={<Capture />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Route>
@@ -60,6 +62,7 @@ function Shell() {
             <NavLink to="/learn" className={navCls}>{t('learn')}</NavLink>
             <NavLink to="/dictionary" className={navCls}>{t('dictionary')}</NavLink>
             {user && <NavLink to="/leaderboard" className={navCls}>{t('leaderboard')}</NavLink>}
+            {canCapture(user) && <NavLink to="/capture" className={navCls}>{t('capture')}</NavLink>}
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <LocaleSwitch />

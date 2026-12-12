@@ -89,6 +89,20 @@ const en = {
   leaderboardGuest: 'Log in to see the leaderboard.',
   rank: 'Rank',
   notFound: 'Page not found',
+  capture: 'Capture signs',
+  captureStaffOnly: 'Log in with an editor or admin account to capture signs.',
+  captureHelp: 'Pick a letter, press Record, then hold the sign and tilt your hand slowly. Only 21 hand points per frame are saved, never a picture.',
+  captureDetected: 'Detected',
+  captureNone: 'No match',
+  captureRecord: 'Record',
+  captureReady: 'Get ready:',
+  captureRecording: 'Recording',
+  captureOneHand: 'Show exactly one hand',
+  captureSaved: 'Samples saved',
+  captureSaveFailed: 'Those samples were not saved. Please record again.',
+  captureMotion: 'J and Z are movements, so a still capture cannot tell them apart reliably.',
+  captureNoCamera: 'The camera or hand tracker could not start. Allow camera access and reload the page.',
+  cancel: 'Cancel',
 }
 
 type Key = keyof typeof en
@@ -181,6 +195,20 @@ const bn: Record<Key, string> = {
   leaderboardGuest: 'লিডারবোর্ড দেখতে লগ ইন করুন।',
   rank: 'স্থান',
   notFound: 'পাতাটি পাওয়া যায়নি',
+  capture: 'ইশারা ধারণ',
+  captureStaffOnly: 'ইশারা ধারণ করতে এডিটর বা অ্যাডমিন অ্যাকাউন্টে লগ ইন করুন।',
+  captureHelp: 'একটি বর্ণ বাছুন, রেকর্ড চাপুন, তারপর ইশারাটি ধরে রেখে হাত ধীরে কাত করুন। প্রতি ফ্রেমে শুধু হাতের ২১টি বিন্দু সংরক্ষিত হয়, কোনো ছবি নয়।',
+  captureDetected: 'শনাক্ত',
+  captureNone: 'মিল নেই',
+  captureRecord: 'রেকর্ড',
+  captureReady: 'প্রস্তুত হোন:',
+  captureRecording: 'রেকর্ড হচ্ছে',
+  captureOneHand: 'ঠিক একটি হাত দেখান',
+  captureSaved: 'নমুনা সংরক্ষিত',
+  captureSaveFailed: 'নমুনাগুলো সংরক্ষিত হয়নি। আবার রেকর্ড করুন।',
+  captureMotion: 'J ও Z চলমান ইশারা, তাই স্থির ধারণে এগুলো নির্ভরযোগ্যভাবে চেনা যায় না।',
+  captureNoCamera: 'ক্যামেরা বা হ্যান্ড ট্র্যাকার চালু হয়নি। ক্যামেরার অনুমতি দিয়ে পাতাটি আবার লোড করুন।',
+  cancel: 'বাতিল',
 }
 
 const dict: Record<Locale, Record<Key, string>> = { en, bn }

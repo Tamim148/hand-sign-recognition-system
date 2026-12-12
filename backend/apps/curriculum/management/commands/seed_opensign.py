@@ -1,4 +1,9 @@
 """Idempotent database seed command for OpenSign (BdSL + ASL packs, Tier 1-3 curriculum, CI fixtures)."""
+import gzip
+import json
+import string
+from pathlib import Path
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -8,6 +13,7 @@ from apps.accounts.models import UILocale, User, UserRole
 from apps.curriculum.models import (
     AlphabetVariant,
     HandednessType,
+    HandSample,
     LanguagePack,
     Lesson,
     LessonSign,
@@ -20,6 +26,8 @@ from apps.curriculum.models import (
     Unit,
     WordOrder,
 )
+
+ASL_NOW_FILE = Path(__file__).resolve().parents[2] / "data" / "asl_now.json.gz"
 
 
 class Command(BaseCommand):
@@ -322,14 +330,39 @@ class Command(BaseCommand):
                 defaults={"order_index": order_idx, "is_primary": True},
             )
 
+        # The rest of A-Z: labels for hand samples. Unpublished until each letter has reviewed teaching content.
+        letters = {}
+        for letter in string.ascii_uppercase:
+            letters[letter], _ = Sign.objects.get_or_create(
+                sign_id=f"asl_alpha_{letter.lower()}",
+                defaults={
+                    "language_pack": asl,
+                    "category": SignCategory.ALPHABET_ONE_HAND,
+                    "gloss_en": f"Letter {letter}",
+                    "gloss_bn": f"ইংরেজি বর্ণ {letter}",
+                    "transliteration": letter,
+                    "alphabet_variant": AlphabetVariant.ASL_MANUAL,
+                },
+            )
+        if not HandSample.objects.filter(source=HandSample.Source.ASL_NOW).exists():
+            dataset = json.loads(gzip.decompress(ASL_NOW_FILE.read_bytes()))
+            HandSample.objects.bulk_create(
+                [
+                    HandSample(sign=letters[letter], points=points, source=HandSample.Source.ASL_NOW)
+                    for letter, samples in dataset["samples"].items()
+                    for points in samples
+                ],
+                batch_size=500,
+            )
+
         # Synthetic RBAC test accounts (ONLY for dev/ci, NEVER prod)
         if env_mode in ("dev", "ci"):
             test_accounts = [
-                ("anika_bdsl", "learner_a@test.opensign.local", UserRole.LEARNER, UILocale.BN, False, True),
-                ("rafi_left", "learner_b@test.opensign.local", UserRole.LEARNER, UILocale.EN, True, False),
-                ("deaf_educator_1", "reviewer@test.opensign.local", UserRole.DEAF_REVIEWER, UILocale.BN, False, False),
-                ("curriculum_lead", "editor@test.opensign.local", UserRole.CURRICULUM_EDITOR, UILocale.EN, False, False),
-                ("opensign_admin", "admin@test.opensign.local", UserRole.ADMIN, UILocale.EN, False, False),
+                ("anika_bdsl", "learner_a@example.com", UserRole.LEARNER, UILocale.BN, False, True),
+                ("rafi_left", "learner_b@example.com", UserRole.LEARNER, UILocale.EN, True, False),
+                ("deaf_educator_1", "reviewer@example.com", UserRole.DEAF_REVIEWER, UILocale.BN, False, False),
+                ("curriculum_lead", "editor@example.com", UserRole.CURRICULUM_EDITOR, UILocale.EN, False, False),
+                ("opensign_admin", "admin@example.com", UserRole.ADMIN, UILocale.EN, False, False),
             ]
             for uname, email, role, locale, left_hand, lb_opt in test_accounts:
                 user, created = User.objects.get_or_create(
@@ -356,6 +389,7 @@ class Command(BaseCommand):
                 f"{LanguagePack.objects.count()} packs, "
                 f"{Unit.objects.count()} units, "
                 f"{Lesson.objects.count()} lessons, "
-                f"{Sign.objects.count()} signs."
+                f"{Sign.objects.count()} signs, "
+                f"{HandSample.objects.count()} hand samples."
             )
         )

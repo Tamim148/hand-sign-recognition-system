@@ -257,3 +257,23 @@ class SignMediaAsset(models.Model):
     class Meta:
         db_table = "sign_media_assets"
         indexes = [models.Index(fields=["sign", "asset_type"], name="idx_sign_media_type")]
+
+
+class HandSample(models.Model):
+    """One labelled hand shape: 21 [x, y, z] landmarks in units of image height. Never an image."""
+
+    class Source(models.TextChoices):
+        ASL_NOW = "asl_now", "ASLNow! dataset (MIT)"
+        CAPTURE = "capture", "Captured in OpenSign"
+
+    sign = models.ForeignKey(Sign, on_delete=models.CASCADE, related_name="hand_samples")
+    points = models.JSONField()
+    source = models.CharField(max_length=16, choices=Source.choices, default=Source.CAPTURE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "hand_samples"
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.sign.sign_id} #{self.pk} ({self.source})"

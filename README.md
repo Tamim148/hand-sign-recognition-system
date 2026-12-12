@@ -32,6 +32,13 @@ cp .env.example .env
 .\.venv\Scripts\ruff.exe check .
 ```
 
+### Capture and recognise signs (local)
+
+`seed_opensign` also loads 1,874 ASL letter samples (A–Y without J; see [the dataset notes](./backend/apps/curriculum/data/README.md)).
+After the backend quickstart above, double-click `start-local.cmd` to run both servers, log in at http://localhost:5173/auth/login as
+`admin@example.com` (dev password in `seed_opensign.py`), and open **Capture signs**. It shows the letter it recognises live and
+records new samples. Add new labels and delete wrong captures at http://127.0.0.1:8000/admin/.
+
 ---
 
 ## Documentation Suite (`docs/`)
@@ -40,4 +47,5 @@ cp .env.example .env
 - **Architecture & Roadmap**: [TRD](./docs/technical_requirements_document_trd.md) · [Backend DB Schema](./docs/backend_database_schema.md) · [24-Week Implementation Plan](./docs/implementation_plan.md)
 - **Database (`docs/database/`)**: [Data Model](./docs/database/database_data_model.md) · [SQL & ORM Schema](./docs/database/database_schema_prisma_sql.md) · [Migrations Playbook](./docs/database/database_migrations_strategy_playbook.md) · [Seed Fixtures](./docs/database/database_seed_data_fixtures.md) · [RLS & RBAC Policies](./docs/database/row_level_security_rls_policies_rbac.md)
 - **Security (`docs/security/`)**: [App Security Standards](./docs/security/application_security_architecture_standards.md) · [Auth & AuthZ Spec](./docs/security/authentication_authorization_specification.md) · [Data Security & Biometric Privacy](./docs/security/data_security_privacy_specification.md) · [\$0 Pre-Ship Checklist](./docs/security/pre_ship_security_checklist_0_free_tooling.md) · [STRIDE Threat Model](./docs/security/stride_threat_model.md)
+- **Session notes**: [one file per working day](./docs/claude_sessions/)
 - **Archive & Research**: [GRS v1.0 Technical Audit](./GRS_REPORT.md) · [Open Sign Language Platform Roadmap](./Open%20Sign%20Language%20Platform%20Roadmap.md)

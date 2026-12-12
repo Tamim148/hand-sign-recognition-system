@@ -2,7 +2,7 @@
 // 100% on-device vision: frames arrive as transferred ImageBitmaps, only landmarks + coaching leave.
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision'
 import type { GeometricRules } from '../api'
-import { evaluateSign, type Evaluation, type Hand } from '../coach/engine'
+import { evaluateSign, type Evaluation, type Hand, type Point } from '../coach/engine'
 
 export type Backend = 'webgl' | 'wasm'
 export type ToWorker =
@@ -10,8 +10,8 @@ export type ToWorker =
   | { type: 'frame'; bitmap: ImageBitmap; t: number }
 export type FromWorker =
   | { type: 'ready'; backend: Backend }
-  | { type: 'error'; message: string }
-  | { type: 'result'; points: { x: number; y: number }[][]; evaluation: Evaluation | null; ms: number }
+  | { type: 'error'; message: string; /** false: only this frame failed */ fatal: boolean }
+  | { type: 'result'; points: Point[][]; evaluation: Evaluation | null; ms: number }
 
 /** Seam for a learned classifier (@litertjs/core .tflite) next to the geometric rules. */
 export interface SignClassifierAdapter {
@@ -43,8 +43,8 @@ const ready = (async () => {
       lastError = err // GPU (WebGL2) unavailable: fall back to the WASM CPU path
     }
   }
-  post({ type: 'error', message: String(lastError) })
-})().catch((err) => post({ type: 'error', message: String(err) }))
+  post({ type: 'error', message: String(lastError), fatal: true })
+})().catch((err) => post({ type: 'error', message: String(err), fatal: true }))
 
 self.onmessage = async (e: MessageEvent<ToWorker>) => {
   const msg = e.data
@@ -65,12 +65,12 @@ self.onmessage = async (e: MessageEvent<ToWorker>) => {
     }))
     post({
       type: 'result',
-      points: r.landmarks.map((hand) => hand.map(({ x, y }) => ({ x, y }))),
+      points: r.landmarks.map((hand) => hand.map(({ x, y, z }) => ({ x, y, z }))),
       evaluation: rules ? evaluateSign(hands, rules, leftHanded) : null,
       ms: performance.now() - start,
     })
   } catch (err) {
-    post({ type: 'error', message: String(err) })
+    post({ type: 'error', message: String(err), fatal: false })
   } finally {
     msg.bitmap.close() // free GPU/CPU memory every frame, even on failure
   }

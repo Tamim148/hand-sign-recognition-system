@@ -46,8 +46,8 @@ def test_sensitive_log_redaction_strips_passwords_and_tokens():
 )
 def test_postgres_rls_cross_learner_isolation_and_role_protection():
     call_command("seed_opensign", "--env=ci")
-    learner_a = User.objects.get(email="learner_a@test.opensign.local")
-    learner_b = User.objects.get(email="learner_b@test.opensign.local")
+    learner_a = User.objects.get(email="learner_a@example.com")
+    learner_b = User.objects.get(email="learner_b@example.com")
     sign = Sign.objects.get(sign_id="asl_alpha_a")
 
     FSRSCard.objects.create(

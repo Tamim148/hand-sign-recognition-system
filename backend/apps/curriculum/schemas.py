@@ -1,9 +1,10 @@
 """Pydantic v2 response schemas for OpenSign curriculum, signs, and ML bundle manifests."""
 from datetime import datetime
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID
 
 from ninja import Schema
+from pydantic import ConfigDict, Field
 
 
 class LanguagePackOut(Schema):
@@ -99,3 +100,33 @@ class MLModelBundleOut(Schema):
     label_map: dict[str, str]
     accuracy_metrics: dict[str, Any]
     dataset_license: str
+
+
+Coordinate = Annotated[float, Field(ge=-10, le=10, allow_inf_nan=False)]
+Landmark = Annotated[list[Coordinate], Field(min_length=3, max_length=3)]
+HandPoints = Annotated[list[Landmark], Field(min_length=21, max_length=21)]
+
+
+class HandSamplesIn(Schema):
+    model_config = ConfigDict(extra="forbid")
+
+    sign_id: str = Field(max_length=100)
+    samples: list[HandPoints] = Field(min_length=1, max_length=100)
+
+
+class SampledSignOut(Schema):
+    sign_id: str
+    gloss_en: str
+    gloss_bn: str
+    transliteration: str
+    sample_count: int
+
+
+class HandSampleOut(Schema):
+    sign_id: str
+    points: list[list[float]]
+
+
+class HandSampleSetOut(Schema):
+    signs: list[SampledSignOut]
+    samples: list[HandSampleOut]
